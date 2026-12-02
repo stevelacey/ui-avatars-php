@@ -111,11 +111,11 @@ class Avatars
             throw new InvalidArgumentException('requires at least one of name or email');
         }
 
-        if ($host && ! str_contains($host, '.')) {
+        if ($host && ! Url::isKnownHost($host)) {
             throw new InvalidArgumentException("unknown host: '{$host}'");
         }
 
-        if ($proxy && ! str_contains($proxy, '.')) {
+        if ($proxy && ! Url::isKnownHost($proxy)) {
             throw new InvalidArgumentException("unknown proxy: '{$proxy}'");
         }
 
@@ -127,7 +127,7 @@ class Avatars
             throw new InvalidArgumentException("unknown hash: '{$hash}'");
         }
 
-        if ($origin && ! str_contains($origin, '.')) {
+        if ($origin && ! Url::isKnownHost($origin)) {
             throw new InvalidArgumentException("unknown source: '{$source}'");
         }
 

@@ -14,18 +14,28 @@ final class Url
         return $base.'?'.http_build_query($params, '', '&', PHP_QUERY_RFC3986);
     }
 
+    public static function hostname(string $url): string
+    {
+        $rest = explode('://', $url, 2)[1];
+        $authority = substr($rest, 0, strcspn($rest, '/?#'));
+        $host = preg_replace('/^.*@/', '', $authority);
+        $host = str_starts_with($host, '[') ? explode(']', substr($host, 1))[0] : explode(':', $host)[0];
+
+        return rtrim(strtolower($host), '.');
+    }
+
     public static function isLocal(string $url): bool
     {
         if (! str_contains($url, '://')) {
             return true;
         }
 
-        $rest = explode('://', $url, 2)[1];
-        $authority = substr($rest, 0, strcspn($rest, '/?#'));
-        $host = preg_replace('/^.*@/', '', $authority);
-        $host = str_starts_with($host, '[') ? explode(']', substr($host, 1))[0] : explode(':', $host)[0];
+        return (bool) preg_match(self::LOCAL_HOST, self::hostname($url));
+    }
 
-        return (bool) preg_match(self::LOCAL_HOST, rtrim(strtolower($host), '.'));
+    public static function isKnownHost(string $url): bool
+    {
+        return str_contains($url, '.') || (str_contains($url, '://') && self::hostname($url) === 'localhost');
     }
 
     public static function withScheme(?string $value): ?string

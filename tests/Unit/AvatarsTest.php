@@ -173,6 +173,22 @@ test('unknown host throws', function () {
     (new Avatars)->build(name: NAME, host: 'notarehost');
 })->throws(InvalidArgumentException::class, 'unknown host');
 
+test('localhost is allowed without a dot', function (string $value, string $expected) {
+    expect((new Avatars)->build(name: NAME, host: $value))->toStartWith("{$expected}/api/")
+        ->and((new Avatars)->build(name: NAME, mask: 'hexagon', proxy: $value))->toStartWith("{$expected}/?url=")
+        ->and((new Avatars)->build(name: NAME, email: EMAIL, source: $value))->toStartWith("{$expected}/avatar/");
+})->with([
+    ['localhost', 'https://localhost'],
+    ['localhost:3000', 'https://localhost:3000'],
+    ['http://localhost:3000', 'http://localhost:3000'],
+]);
+
+test('other dotless values still throw', function (string $value) {
+    expect(fn () => (new Avatars)->build(name: NAME, host: $value))->toThrow(InvalidArgumentException::class, 'unknown host')
+        ->and(fn () => (new Avatars)->build(name: NAME, proxy: $value))->toThrow(InvalidArgumentException::class, 'unknown proxy')
+        ->and(fn () => (new Avatars)->build(name: NAME, email: EMAIL, source: $value))->toThrow(InvalidArgumentException::class, 'unknown source');
+})->with(['gravtar', 'http://gravtar', 'notlocalhost:3000']);
+
 test('default wsrv proxy is used', function () {
     expect((new Avatars)->build(name: NAME, mask: 'hexagon'))->toStartWith('https://wsrv.nl/?url=');
 });
